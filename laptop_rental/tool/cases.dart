@@ -1,10 +1,7 @@
-// ignore_for_file: avoid_print
+
 import 'package:laptop_rental/rental_logic.dart';
 
 // Prints all 160 combinations, in the same order and columns as the table
-// in the guide: computers, hours, charger, bag, before discount,
-// accessories, %, discount, total.
-// Run: dart run tool/cases.dart
 void main() {
   for (var pcs = 1; pcs <= 5; pcs++) {
     for (var hrs = 1; hrs <= 8; hrs++) {
