@@ -98,13 +98,14 @@ class ParseResult {
 
 // the 4 amounts in agorot (laptops before discount, accessories, discount, total) + the request
 class RentalQuote {
-  // TODO
+  final RentalRequest request;
+  final int laptops, accessories, percent, discount, total;
+  const RentalQuote(this.request, this.laptops, this.accessories, this.percent, this.discount, this.total);
 }
 
 // agorot -> text with 2 decimals: 14100 -> "141.00"
-String money(int agorot) {
-  throw UnimplementedError(); // TODO
-}
+String money(int agorot)  =>
+      '${agorot ~/ 100}.${(agorot % 100).toString().padLeft(2, '0')}';
 
 
 
