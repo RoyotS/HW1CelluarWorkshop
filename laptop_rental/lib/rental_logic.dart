@@ -1,4 +1,5 @@
 
+
 const kLaptopPerHour = 1000;
 const kChargerPerLaptop = 500;
 const kBagPerLaptop = 800;
@@ -10,14 +11,19 @@ int discountPercent(int hrs, int amountPc) {
    else{return 0;} // no discount involved.
 }
 
-double calculate(int hrs,int amountPc, bool bag, bool charger){
-    double total = bag ? amountPc*kBagPerLaptop.toDouble() : 0.0; // bags, one per laptop.
-    total+= charger ? amountPc*kChargerPerLaptop.toDouble(): 0.0; // Same for Chargers.
+RentalQuote calculate(RentalRequest req){
+     
+  
+  int total = req.bag ? req.computers*kBagPerLaptop : 0; // bags, one per laptop.
+  total+= req.charger ? req.computers*kChargerPerLaptop: 0; // Same for Chargers.
+  int accessories = total;
+  
+  int percent = discountPercent(req.hours, req.computers); // 15, 10 or 0.
+  int computerTotal = req.hours * req.computers * kLaptopPerHour ;
+  int discount = computerTotal * percent ~/ 100; // laptops after discount
+  total += computerTotal*(100-percent) ~/100; // find the final sum in Shekels , not Agurot.
 
-   int percent = discountPercent(hrs, amountPc); // 15, 10 or 0.
-   total += hrs * amountPc * kLaptopPerHour * (100 - percent) / 100; // laptops after discount
-
-   return total/100; // find the final sum in Shekels , not Agurot.
+  return  RentalQuote(req, computerTotal, accessories, percent, discount, total);
 
 }
 
@@ -37,7 +43,7 @@ int? parseWhole(String buff){
     return (!regDetect.hasMatch(buffTest)) ? null: int.tryParse(buffTest); // if the text remain the same, do tryParse , otherwise null.
 }
 
-Map<String, String> parseRequest(String name, String computersText, String hoursText, int limit){
+ParseResult parseRequest(String name, String computersText, String hoursText, int limit,bool charger, bool bag){
     final errors = <String, String>{};
     if(name.trim().isEmpty){errors["name"] ='Name is required';}
     final pcNums=parseWhole(computersText);    
@@ -54,8 +60,11 @@ Map<String, String> parseRequest(String name, String computersText, String hours
     pcNums * hrsNums > limit){
         errors["Limit"] ="Over the personal limit by hours";
     } 
-    return errors;
-    
+    if (errors.isNotEmpty) {
+    return ParseResult(null, errors);
+    } 
+    return ParseResult( RentalRequest(name.trim(), pcNums!, hrsNums!, charger, bag),
+    errors);
 }  
 
 //Stage 5 --> Reading the Logic File is compelete!.
@@ -90,7 +99,6 @@ class RentalRequest { // Object of requestment to rent a computer.
 
 // a valid RentalRequest OR errors by field
 class ParseResult {
-  // TODO
   final RentalRequest? req;
   final Map<String, String> errors;
   const ParseResult(this.req,this.errors);
