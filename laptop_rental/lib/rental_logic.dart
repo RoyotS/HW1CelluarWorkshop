@@ -60,13 +60,40 @@ Map<String, String> parseRequest(String name, String computersText, String hours
 
 //Stage 5 --> Reading the Logic File is compelete!.
 
-class RentalRequest {
-  
+class RentalRequest { // Object of requestment to rent a computer.
+  final String name;
+  final int computers;
+  final int hours;
+  final bool charger;
+  final bool bag;
+  const RentalRequest(
+    this.name,
+    this.computers,
+    this.hours,
+    this.charger,
+    this.bag,
+  );
+
+  // Operator for comparing two requests.
+  @override
+  bool operator ==(Object other) =>
+      other is RentalRequest &&
+      other.name == name &&
+      other.computers == computers &&
+      other.hours == hours &&
+      other.charger == charger &&
+      other.bag == bag;
+
+  @override
+  int get hashCode => Object.hash(name, computers, hours, charger, bag); // new hashing function for objects.
 }
 
 // a valid RentalRequest OR errors by field
 class ParseResult {
   // TODO
+  final RentalRequest? req;
+  final Map<String, String> errors;
+  const ParseResult(this.req,this.errors);
 }
 
 // the 4 amounts in agorot (laptops before discount, accessories, discount, total) + the request
