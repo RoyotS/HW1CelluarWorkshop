@@ -99,7 +99,6 @@ class RentalRequest { // Object of requestment to rent a computer.
 
 // a valid RentalRequest OR errors by field
 class ParseResult {
-  // TODO
   final RentalRequest? req;
   final Map<String, String> errors;
   const ParseResult(this.req,this.errors);
