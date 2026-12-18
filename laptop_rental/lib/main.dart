@@ -44,6 +44,9 @@ class _RentalPageState extends State<RentalPage> {
   // Calculate the personal rental limit
   final int _limit = personalLimit(kStudentIds[0], kStudentIds[1]);
 
+  // Validation errors for input fields
+  Map<String, String> _errors = {};
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -52,9 +55,20 @@ class _RentalPageState extends State<RentalPage> {
     super.dispose();
   }
 
-  // Calculate rental cost
+  // Validate rental input
   void _calculate() {
-    debugPrint('Calculate button pressed');
+    final ParseResult result = parseRequest(
+      _nameController.text,
+      _computersController.text,
+      _hoursController.text,
+      _limit,
+      _charger,
+      _bag,
+    );
+
+    setState(() {
+      _errors = result.errors;
+    });
   }
 
   // Confirm rental
@@ -80,9 +94,10 @@ class _RentalPageState extends State<RentalPage> {
         children: [
           TextField(
             controller: _nameController,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'שם המשכיר',
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
+              errorText: _errors['name'],
             ),
           ),
 
@@ -92,9 +107,10 @@ class _RentalPageState extends State<RentalPage> {
           TextField(
             controller: _computersController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'מספר מחשבים (1-5)',
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
+              errorText: _errors['Computer'],
             ),
           ),
 
@@ -104,9 +120,10 @@ class _RentalPageState extends State<RentalPage> {
           TextField(
             controller: _hoursController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'מספר שעות (1-8)',
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
+              errorText: _errors['Hours'],
             ),
           ),
 
@@ -141,6 +158,16 @@ class _RentalPageState extends State<RentalPage> {
             'מגבלה אישית: עד $_limit שעות שימוש מצטברות (מחשבים × שעות)',
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
+
+          // Display personal limit error
+          if (_errors.containsKey('Limit'))
+            Text(
+              _errors['Limit']!,
+              style: const TextStyle(
+                color: Colors.red,
+                fontSize: 14,
+              ),
+            ),
 
           const SizedBox(height: 24),
 
