@@ -1,5 +1,5 @@
+import 'dart:developer' as dev;
 import 'package:material_ui/material_ui.dart';
-
 import 'rental_logic.dart';
 
 // Student IDs for personal rental limit
@@ -178,12 +178,43 @@ class _RentalPageState extends State<RentalPage> {
       _confirmed = true;
     });
 
+    // Log the confirmed rental
+    dev.log(
+      'confirmed: '
+      'name=${q.request.name}, '
+      'computers=${q.request.computers}, '
+      'hours=${q.request.hours}, '
+      'charger=${q.request.charger}, '
+      'bag=${q.request.bag}, '
+      'total=${money(q.total)}',
+      name: 'Rental',
+    );
+
     _showMessage('ההשכרה אושרה בהצלחה.');
   }
 
-  // Reset the rental form
+  // Reset the form and start a new rental
   void _newRental() {
-    debugPrint('New rental button pressed');
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+
+    setState(() {
+      // Clear input fields
+      _nameController.clear();
+      _computersController.clear();
+      _hoursController.clear();
+
+      // Reset additional equipment
+      _charger = false;
+      _bag = false;
+
+      // Clear validation errors and calculation result
+      _errors = {};
+      _quote = null;
+
+      // Reset rental state
+      _stale = false;
+      _confirmed = false;
+    });
   }
 
   @override
