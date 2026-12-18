@@ -136,20 +136,23 @@ void main() {
     expect(find.text(tCalcFirst), findsOneWidget);
   });
 
-  testWidgets('personal limit blocks rental (default ID 123456789 -> 29)', (
-    t,
-  ) async {
-    await setupApp(t);
-    // 5 x 6 = 30 > 29 -> blocked
-    await fill(t, 'Dana', '5', '6');
-    await tapText(t, tCalc);
-    expect(find.text(tOverLimit), findsOneWidget);
-    expect(find.text(tCard), findsNothing);
+  testWidgets('personal limit blocks rental (limit 22)',
+    (t) async {
+      await setupApp(t);
 
-    // 4 x 7 = 28 <= 29 -> allowed
-    await fill(t, 'Dana', '4', '7');
-    await tapText(t, tCalc);
-    expect(find.text(tOverLimit), findsNothing);
-    expect(find.text(tCard), findsOneWidget);
-  });
+      // 3 x 8 = 24 > 22 -> blocked
+      await fill(t, 'Dana', '3', '8');
+      await tapText(t, tCalc);
+
+      expect(find.text(tOverLimit), findsOneWidget);
+      expect(find.text(tCard), findsNothing);
+
+      // 3 x 7 = 21 <= 22 -> allowed
+      await fill(t, 'Dana', '3', '7');
+      await tapText(t, tCalc);
+
+      expect(find.text(tOverLimit), findsNothing);
+      expect(find.text(tCard), findsOneWidget);
+    },
+  );
 }

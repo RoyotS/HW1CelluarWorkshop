@@ -10,6 +10,8 @@ void main() {
           final q = calculate(RentalRequest('case', pcs, hrs, charger, bag));
           final c = charger ? '✓' : '—';
           final b = bag ? '✓' : '—';
+
+          // ignore: avoid_print
           print(
             '$pcs\t$hrs\t$c\t$b\t${money(q.laptops)}\t'
             '${money(q.accessories)}\t${q.percent}\t'

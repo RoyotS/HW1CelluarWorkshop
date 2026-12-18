@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'rental_logic.dart';
 
 // Student IDs for personal rental limit
-const kStudentIds = ['123456789', ''];
+const kStudentIds = ['200000002', '300000006'];
 
 void main() {
   runApp(const RentalApp());
