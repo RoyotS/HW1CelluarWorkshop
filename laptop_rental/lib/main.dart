@@ -42,10 +42,7 @@ class _RentalPageState extends State<RentalPage> {
   bool _bag = false;
 
   // Calculate the personal rental limit
-  final int _limit = personalLimit(
-    kStudentIds[0],
-    kStudentIds[1],
-  );
+  final int _limit = personalLimit(kStudentIds[0], kStudentIds[1]);
 
   @override
   void dispose() {
@@ -53,6 +50,21 @@ class _RentalPageState extends State<RentalPage> {
     _computersController.dispose();
     _hoursController.dispose();
     super.dispose();
+  }
+
+  // Calculate rental cost
+  void _calculate() {
+    debugPrint('Calculate button pressed');
+  }
+
+  // Confirm rental
+  void _confirm() {
+    debugPrint('Confirm button pressed');
+  }
+
+  // Reset the rental form
+  void _newRental() {
+    debugPrint('New rental button pressed');
   }
 
   @override
@@ -127,10 +139,38 @@ class _RentalPageState extends State<RentalPage> {
           // Display the personal rental limit
           Text(
             'מגבלה אישית: עד $_limit שעות שימוש מצטברות (מחשבים × שעות)',
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+
+          const SizedBox(height: 24),
+
+          // Calculate and confirm buttons
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: _calculate,
+                  child: const Text('חישוב עלות'),
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: _confirm,
+                  child: const Text('אישור השכרה'),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+
+          // New rental button
+          ElevatedButton(
+            onPressed: _newRental,
+            child: const Text('השכרה חדשה'),
           ),
         ],
       ),
