@@ -1,11 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'rental_logic.dart';
+
+// Student IDs for personal rental limit
+const kStudentIds = ['123456789', ''];
+
 void main() {
-  runApp(const MyApp());
+  runApp(const RentalApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class RentalApp extends StatelessWidget {
+  const RentalApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +32,20 @@ class RentalPage extends StatefulWidget {
 }
 
 class _RentalPageState extends State<RentalPage> {
+  // Controllers for rental input fields
   final _nameController = TextEditingController();
   final _computersController = TextEditingController();
   final _hoursController = TextEditingController();
+
+  // Additional equipment
+  bool _charger = false;
+  bool _bag = false;
+
+  // Calculate the personal rental limit
+  final int _limit = personalLimit(
+    kStudentIds[0],
+    kStudentIds[1],
+  );
 
   @override
   void dispose() {
@@ -79,6 +95,41 @@ class _RentalPageState extends State<RentalPage> {
             decoration: const InputDecoration(
               labelText: 'מספר שעות (1-8)',
               border: OutlineInputBorder(),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Additional charger
+          CheckboxListTile(
+            title: const Text('מטען נוסף (5 ש"ח למחשב)'),
+            value: _charger,
+            onChanged: (bool? value) {
+              setState(() {
+                _charger = value ?? false;
+              });
+            },
+          ),
+
+          // Carrying bag
+          CheckboxListTile(
+            title: const Text('תיק נשיאה (8 ש"ח למחשב)'),
+            value: _bag,
+            onChanged: (bool? value) {
+              setState(() {
+                _bag = value ?? false;
+              });
+            },
+          ),
+
+          const SizedBox(height: 16),
+
+          // Display the personal rental limit
+          Text(
+            'מגבלה אישית: עד $_limit שעות שימוש מצטברות (מחשבים × שעות)',
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ],
