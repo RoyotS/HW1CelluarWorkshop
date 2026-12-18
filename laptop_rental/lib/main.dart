@@ -50,6 +50,10 @@ class _RentalPageState extends State<RentalPage> {
   // Store the current rental calculation result
   RentalQuote? _quote;
 
+  // Rental state flags
+  bool _stale = false;
+  bool _confirmed = false;
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -58,8 +62,44 @@ class _RentalPageState extends State<RentalPage> {
     super.dispose();
   }
 
+  // Invalidate the previous calculation when input changes
+  void _onChanged() {
+    if (_confirmed) {
+      return;
+    }
+
+    setState(() {
+      if (_quote != null) {
+        _stale = true;
+      }
+
+      _quote = null;
+      _errors = {};
+    });
+  }
+
+  // Display a temporary message to the user
+  void _showMessage(String message) {
+    final messenger = ScaffoldMessenger.of(context);
+
+    messenger.removeCurrentSnackBar();
+
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(message),
+      ),
+    );
+  }
+
   // Validate input and calculate rental cost
   void _calculate() {
+    if (_confirmed) {
+      _showMessage(
+        'ההשכרה כבר אושרה. כדי לחשב שוב יש להתחיל השכרה חדשה.',
+      );
+      return;
+    }
+
     final ParseResult result = parseRequest(
       _nameController.text,
       _computersController.text,
@@ -74,15 +114,71 @@ class _RentalPageState extends State<RentalPage> {
 
       if (result.req != null) {
         _quote = calculate(result.req!);
+        _stale = false;
       } else {
         _quote = null;
       }
     });
   }
 
-  // Confirm rental
+  // Confirm the current rental
   void _confirm() {
-    debugPrint('Confirm button pressed');
+    // Prevent double confirmation
+    if (_confirmed) {
+      _showMessage(
+        'ההשכרה כבר אושרה. כדי לאשר שוב יש להתחיל השכרה חדשה.',
+      );
+      return;
+    }
+
+    // Check if the input changed after calculation
+    if (_stale) {
+      _showMessage(
+        'הפרטים השתנו מאז החישוב. יש לחשב מחדש לפני האישור.',
+      );
+      return;
+    }
+
+    final q = _quote;
+
+    // Check if a calculation exists
+    if (q == null) {
+      _showMessage(
+        'יש לחשב את עלות ההשכרה לפני האישור.',
+      );
+      return;
+    }
+
+    // Validate the current input again
+    final ParseResult result = parseRequest(
+      _nameController.text,
+      _computersController.text,
+      _hoursController.text,
+      _limit,
+      _charger,
+      _bag,
+    );
+
+    // Compare the current request with the calculated request
+    if (result.req != q.request) {
+      setState(() {
+        _quote = null;
+        _stale = true;
+        _errors = result.errors;
+      });
+
+      _showMessage(
+        'הפרטים השתנו מאז החישוב. יש לחשב מחדש לפני האישור.',
+      );
+      return;
+    }
+
+    // Confirm the rental
+    setState(() {
+      _confirmed = true;
+    });
+
+    _showMessage('ההשכרה אושרה בהצלחה.');
   }
 
   // Reset the rental form
@@ -103,6 +199,8 @@ class _RentalPageState extends State<RentalPage> {
         children: [
           TextField(
             controller: _nameController,
+            enabled: !_confirmed,
+            onChanged: (_) => _onChanged(),
             decoration: InputDecoration(
               labelText: 'שם המשכיר',
               border: const OutlineInputBorder(),
@@ -115,6 +213,8 @@ class _RentalPageState extends State<RentalPage> {
           // Number of computers
           TextField(
             controller: _computersController,
+            enabled: !_confirmed,
+            onChanged: (_) => _onChanged(),
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
               labelText: 'מספר מחשבים (1-5)',
@@ -128,6 +228,8 @@ class _RentalPageState extends State<RentalPage> {
           // Number of hours
           TextField(
             controller: _hoursController,
+            enabled: !_confirmed,
+            onChanged: (_) => _onChanged(),
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
               labelText: 'מספר שעות (1-8)',
@@ -142,22 +244,24 @@ class _RentalPageState extends State<RentalPage> {
           CheckboxListTile(
             title: const Text('מטען נוסף (5 ש"ח למחשב)'),
             value: _charger,
-            onChanged: (bool? value) {
-              setState(() {
-                _charger = value ?? false;
-              });
-            },
+            onChanged: _confirmed
+                ? null
+                : (bool? value) {
+                    _charger = value ?? false;
+                    _onChanged();
+                  },
           ),
 
           // Carrying bag
           CheckboxListTile(
             title: const Text('תיק נשיאה (8 ש"ח למחשב)'),
             value: _bag,
-            onChanged: (bool? value) {
-              setState(() {
-                _bag = value ?? false;
-              });
-            },
+            onChanged: _confirmed
+                ? null
+                : (bool? value) {
+                    _bag = value ?? false;
+                    _onChanged();
+                  },
           ),
 
           const SizedBox(height: 16),

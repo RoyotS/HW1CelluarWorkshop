@@ -30,6 +30,18 @@ const tAlready = 'ההשכרה כבר אושרה. כדי לאשר שוב יש ל
 const tNotWhole = 'Not Integer Number';
 const tOverLimit = 'Over the personal limit by hours';
 
+// Set up the app with a larger test screen
+Future<void> setupApp(WidgetTester t) async {
+  await t.binding.setSurfaceSize(const Size(800, 1200));
+
+  addTearDown(() async {
+    await t.binding.setSurfaceSize(null);
+  });
+
+  await t.pumpWidget(const RentalApp());
+  await t.pumpAndSettle();
+}
+
 // types into the 3 text fields: name, computers, hours
 Future<void> fill(WidgetTester t, String name, String pcs, String hrs) async {
   await t.enterText(find.byType(TextField).at(0), name);
@@ -49,22 +61,16 @@ Future<void> tapText(WidgetTester t, String text) async {
 
 void main() {
   testWidgets('calculate shows the 4 amounts with 2 decimals', (t) async {
-    await t.pumpWidget(const RentalApp());
+    await setupApp(t);
     // 3 computers, 4 hours, charger + bag (row 3, 4, ✓, ✓ in the table)
     await fill(t, 'Dana', '3', '4');
     await tapText(t, tCharger);
     await tapText(t, tBag);
     await tapText(t, tCalc);
-    
-    // Scroll down to the result card
-    await t.drag(
-      find.byType(ListView),
-      const Offset(0, -400),
-    );
 
     await t.pumpAndSettle();
 
-expect(find.text(tCard), findsOneWidget);
+    expect(find.text(tCard), findsOneWidget);
     expect(find.textContaining('120.00'), findsOneWidget); // before discount
     expect(find.textContaining('39.00'), findsOneWidget); // accessories
     expect(find.textContaining('18.00'), findsOneWidget); // discount
@@ -72,14 +78,14 @@ expect(find.text(tCard), findsOneWidget);
   });
 
   testWidgets('confirm before calculate -> error, no result', (t) async {
-    await t.pumpWidget(const RentalApp());
+    await setupApp(t);
     await tapText(t, tConfirm);
     expect(find.text(tCalcFirst), findsOneWidget);
     expect(find.text(tCard), findsNothing);
   });
 
   testWidgets('invalid input -> field error and no result', (t) async {
-    await t.pumpWidget(const RentalApp());
+    await setupApp(t);
     await fill(t, 'Dana', '2.5', '3');
     await tapText(t, tCalc);
     expect(find.text(tNotWhole), findsOneWidget);
@@ -89,7 +95,7 @@ expect(find.text(tCard), findsOneWidget);
   testWidgets(
     'change after calculate hides the result and requires recalculation',
     (t) async {
-      await t.pumpWidget(const RentalApp());
+      await setupApp(t);
       await fill(t, 'Dana', '2', '3');
       await tapText(t, tCalc);
       expect(find.text(tCard), findsOneWidget);
@@ -107,7 +113,7 @@ expect(find.text(tCard), findsOneWidget);
   testWidgets('confirm once, second confirm blocked, new rental resets', (
     t,
   ) async {
-    await t.pumpWidget(const RentalApp());
+    await setupApp(t);
     await fill(t, 'Dana', '2', '3');
     await tapText(t, tCalc);
 
@@ -133,7 +139,7 @@ expect(find.text(tCard), findsOneWidget);
   testWidgets('personal limit blocks rental (default ID 123456789 -> 29)', (
     t,
   ) async {
-    await t.pumpWidget(const RentalApp());
+    await setupApp(t);
     // 5 x 6 = 30 > 29 -> blocked
     await fill(t, 'Dana', '5', '6');
     await tapText(t, tCalc);
