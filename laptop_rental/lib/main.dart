@@ -47,6 +47,9 @@ class _RentalPageState extends State<RentalPage> {
   // Validation errors for input fields
   Map<String, String> _errors = {};
 
+  // Store the current rental calculation result
+  RentalQuote? _quote;
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -55,7 +58,7 @@ class _RentalPageState extends State<RentalPage> {
     super.dispose();
   }
 
-  // Validate rental input
+  // Validate input and calculate rental cost
   void _calculate() {
     final ParseResult result = parseRequest(
       _nameController.text,
@@ -68,6 +71,12 @@ class _RentalPageState extends State<RentalPage> {
 
     setState(() {
       _errors = result.errors;
+
+      if (result.req != null) {
+        _quote = calculate(result.req!);
+      } else {
+        _quote = null;
+      }
     });
   }
 
@@ -199,7 +208,61 @@ class _RentalPageState extends State<RentalPage> {
             onPressed: _newRental,
             child: const Text('השכרה חדשה'),
           ),
+
+          // Display results only after a successful calculation
+          if (_quote != null) ...[
+            const SizedBox(height: 24),
+            _ResultCard(quote: _quote!),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+// Display rental price breakdown
+class _ResultCard extends StatelessWidget {
+  final RentalQuote quote;
+
+  const _ResultCard({required this.quote});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'פירוט העלות',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const Divider(),
+
+            Text('עלות המחשבים: ${money(quote.laptops)} ₪'),
+
+            Text('ציוד נלווה: ${money(quote.accessories)} ₪'),
+
+            Text(
+              'הנחה (${quote.percent}%): -${money(quote.discount)} ₪',
+            ),
+
+            const Divider(),
+
+            Text(
+              'סה"כ לתשלום: ${money(quote.total)} ₪',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

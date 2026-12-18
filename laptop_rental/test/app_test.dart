@@ -55,6 +55,16 @@ void main() {
     await tapText(t, tCharger);
     await tapText(t, tBag);
     await tapText(t, tCalc);
+    
+    // Scroll down to the result card
+    await t.drag(
+      find.byType(ListView),
+      const Offset(0, -400),
+    );
+
+    await t.pumpAndSettle();
+
+expect(find.text(tCard), findsOneWidget);
     expect(find.textContaining('120.00'), findsOneWidget); // before discount
     expect(find.textContaining('39.00'), findsOneWidget); // accessories
     expect(find.textContaining('18.00'), findsOneWidget); // discount
